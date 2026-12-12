@@ -1,0 +1,10 @@
+data/events_full.csv
+out/
+.venv/
+__pycache__/
+*.pyc
+derby.log
+metastore_db/
+spark-warehouse/
+.DS_Store
+task/

@@ -1,0 +1,81 @@
+# Генератор кликстрима магазина для КТ 3.
+# Один seed — один и тот же файл. Доли dirt.* = 0 отключают вид грязи.
+# Запуск из корня репозитория:
+#   python tools/generate_events.py tools/events_config.yaml
+
+seed: 42
+
+volume:
+  sessions: 12000
+  users: 4000
+
+time:
+  start: "2026-02-01 00:00:00"
+  end: "2026-02-08 00:00:00"
+
+funnel:
+  # Базовая вероятность «просмотр → корзина».
+  cart_prob: 0.15
+  # Вероятность «корзина → покупка» (общая для категорий).
+  purchase_prob: 0.28
+  # Веса числа товаров в одной сессии: 1, 2, 3 или 4 просмотра.
+  products_per_session_weights: [0.20, 0.30, 0.35, 0.15]
+  # Перекос конверсии по категориям: книги покупают чаще, электронику — реже.
+  category_cart_boost:
+    books: 2.4
+    electronics: 0.45
+    clothes: 1.0
+    home: 0.9
+    sports: 1.1
+
+catalog:
+  - category: electronics
+    view_weight: 3.4
+    products:
+      - {id: p100, price: 14990, weight: 8}
+      - {id: p101, price: 89990, weight: 2}
+      - {id: p102, price: 5490, weight: 6}
+      - {id: p103, price: 24990, weight: 4}
+      - {id: p104, price: 3990, weight: 5}
+  - category: books
+    view_weight: 2.2
+    products:
+      - {id: p205, price: 590, weight: 6}
+      - {id: p206, price: 890, weight: 4}
+      - {id: p207, price: 1290, weight: 3}
+      - {id: p208, price: 450, weight: 5}
+      - {id: p209, price: 1890, weight: 2}
+  - category: clothes
+    view_weight: 2.0
+    products:
+      - {id: p310, price: 2490, weight: 5}
+      - {id: p311, price: 4990, weight: 4}
+      - {id: p312, price: 7990, weight: 2}
+      - {id: p313, price: 1590, weight: 4}
+  - category: home
+    view_weight: 1.4
+    products:
+      - {id: p410, price: 3290, weight: 4}
+      - {id: p411, price: 12990, weight: 3}
+      - {id: p412, price: 890, weight: 3}
+      - {id: p413, price: 5490, weight: 2}
+  - category: sports
+    view_weight: 1.0
+    products:
+      - {id: p510, price: 4590, weight: 4}
+      - {id: p511, price: 2190, weight: 3}
+      - {id: p512, price: 9990, weight: 2}
+      - {id: p513, price: 1490, weight: 3}
+
+# Доли от числа чистых событий до подмешивания дублей.
+dirt:
+  duplicates: 0.03
+  empty_user_id: 0.012
+  empty_price: 0.008
+  negative_price: 0.006
+  zero_price: 0.004
+  typos: 0.01
+  # Пустая строка тоже опечатка: dropna снимет её раньше, чем фильтр типов.
+  typo_variants: ["veiw", "purchse", "click", "VIEW", ""]
+
+output: data/events_full.csv
